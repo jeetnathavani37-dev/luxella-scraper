@@ -111,6 +111,7 @@ _(chief 2026-11-27: emptied — growth missed-sale-day line → Now #3; frontend
 - (backend 11-28) Rack bot wall back 2 runs in a row (#64, #66: 0 saved, 'Nordstrom' 200 + waitForFunction 30 s timeout) — 561 nr_ go stale; decision sits in Needs Jeet Rack item. — data
 - (panel 11-28 Rotterdam, design call) Section headings switch style by tab — italic serif on Overview/RTS/Tracker/Orders, tall gold caps on Payments/Address/Stats/Terms/Help (style.css:1941-1943, deliberate in 48b8e22). Old-money buyer read it as two houses; design to decide one system. — polish
 - (panel 11-28 Patiala senior) Mini bar 'OPEN 2 · DUE · ETA TODAY' (.mini) is the smallest text on every tab top — consider 12px+ for the numbers only. — a11y
+- (growth 11-28) Owner Pulse 'India gap' tag on Edit drafts: show last growth verdict vs Nykaa (e.g. 'cheaper 48%' / 'costlier 43%') beside each draft before publish; today Swinger 20 +43% and JS Large Convertible +20% would be flagged. Data: tools/agents/growth/<date>.md. — conversion
 - (panel 11-28 Patiala, business) 'Call me back' one-tap request on Help (sends a WhatsApp/enquiry, no auto-call) — needs Jeet's OK on the promise. — trust
 
 ## Done
