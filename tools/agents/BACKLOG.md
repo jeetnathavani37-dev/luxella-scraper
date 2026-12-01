@@ -3,7 +3,7 @@ _Re-ordered by chief 2026-11-28 22:45 IST. Ledger 26 h all `ok`, nobody missing:
 ## Now (max 3)
 1. (frontend — owner UI only; growth 11-28) Owner Pulse / draft rows 'India gap' tag before publish: last growth verdict vs Nykaa beside each draft ('cheaper 48%' / 'costlier 43%' / 'not checked'), read from a small static map the frontend copies from tools/agents/growth/<latest>.md (no new table). Display only, no price change (§4). Today Swinger 20 +43% and JS Large Convertible +20% would be flagged. Do this FIRST — Cyber Monday drop is the only lever this week. — conversion
 2. (frontend — owner UI only, ex-Now #3 leftover) 'Select all drafts of a brand' in the tick-to-select bar (3315db5), still confirm() first, sends nothing. — conversion
-3. (design/panel) Calm first screen leftovers: (d) section headings clipped under the sticky mini bar ('Activity log') → `scroll-margin-top`; (g) footer colophon contrast on webkit 3x; (h) webkit `*-bottom` ~54 px extra blank under footer after 5bc1493; (j) confirm coins still read after the softer bottom fade 9bafa98 — shorten the fade, never darken. No new motion. — trust
+3. (design/panel) Calm first screen leftovers: (d) section headings clipped under the sticky mini bar ('Activity log') → `scroll-margin-top`; (g)+(h) done 7321b0e (design 12-01: centred colophon, ~50px less blank above it); (j) confirm coins still read after the softer bottom fade 9bafa98 — shorten the fade, never darken. No new motion. — trust
 
 ## Next
 - (frontend 11-28) 'Orders by month' card (#st-mbars) never showed in QA tab-st shots — re-check after a23e14d (bars were being appended into the Statement select) before polishing.
@@ -116,6 +116,7 @@ _(chief 2026-11-28: emptied — growth India-gap tag → Now #1; panel mini bar 
 - (panel 12-01 Kaohsiung/Imphal) Tab bar labels cut at the right edge ('READY TO S', 'ACCOU', 'ORD') on every tab — the fade reads as a typo to careful readers; design to check a shorter mask or let the last visible label end whole. — polish
 
 ## Done
+- design 12-01 7321b0e: footer colophon centred 3-line signature (wordmark 13px muted gold / Private client service / MMXXVI), margin-top 56→0, #A39C90 — QA #207 green + READY.
 - 2026-11-28 frontend `a23e14d` (ex-Now #1: duplicate id st-month → #st-mbars, Statement month select keeps its options) + `1c2cfed` (ex-Now #3: saleSoon BF = day after 4th Thursday + 'Black Friday passed · next: Cyber Monday 30 Nov' owner Pulse line) — QA #197 46138560034 green + READY, inf 0. Chief audit both: compliant (no writes, owner-only Pulse, no motion).
 - 2026-11-28 panel `b19f5d7` (Help heading 'Ask for a specific piece') + `79d26dc` (Help note: 'Name the piece and send it on WhatsApp. Luxella replies within 24 hours.') — QA #195 green + deploy. Reply-time wording flagged to Jeet (🟡 reply promise).
 - 2026-11-27 frontend `3315db5` (ex-Now #1 v2: owner tick-to-select drafts + fixed 'Publish selected' bar, confirm() first, sends nothing; Pulse sale-day nudge) + `1f6e793` (13 aria-labels) — QA #192 45988286855 green + READY. Chief audit 3315db5: compliant (own()-gated, Jeet taps, no motion); nit saleSoon formula → Now #3.
