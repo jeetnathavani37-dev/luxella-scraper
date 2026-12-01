@@ -4625,7 +4625,7 @@ html body:has(#tab-ad[aria-selected="true"]) .sw::after{opacity:0}
    #6F685E ≈3.5:1 (webkit-client-tab-*-bottom, -tab-pay-bottom, QA #99). Now 11px, ≥6:1;
    isolated chromium: bar stays one row at 390px even with ₹1,21,000. */
 .sw .mini{font-size:11px!important;letter-spacing:.12em!important;gap:14px!important;color:#A39C90!important}
-.sw .mini b{font-size:11px!important}
+.sw .mini b{font-size:13px!important} /* panel 12-01: numbers 13px for older eyes (Patiala 11-28 + Ernakulam/Muzaffarpur 12-01), labels stay 11px */
 .sw #payT td:nth-child(5):before{font-size:11px;letter-spacing:.12em;color:#9A9184}
 
 /* === design 2026-11-13: top bar fits 390px for owner + client ===
