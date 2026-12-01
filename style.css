@@ -4754,3 +4754,15 @@ html body .lx-sheet .lxrow>.btn2:last-child:not(:first-child){position:absolute;
 .dl-pubsel .btn2{background:transparent;border:1px solid rgba(201,169,106,.45);color:#E9D3A0}
 .dl-pubsel .btn{background:#C9A96A;border:1px solid #C9A96A;color:#0a0907}
 .dl-pubsel button:disabled{opacity:.5;cursor:default}
+
+/* design 2026-12-01 (Backlog Now #3 g/h): footer colophon. It wrapped into a ragged two-row line
+   ("LUXELLA  PRIVATE CLIENT SERVICE" / "MMXXVI", left-aligned, #8C857A) after 56px of margin stacked on
+   the pane's 72px corner-button clearance, so every tab ended in ~130px of dead black before the rule
+   (webkit-client-tab-help-bottom, -ov-bottom, QA #206). Now one centred signature like a maison's
+   letterhead: wordmark, 'Private client service', MMXXVI stacked, tighter top gap,
+   ≥11px and brighter (#A39C90 = 7:1). Static, no motion. */
+html body .sw .colophon{margin-top:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 0;text-align:center;line-height:1.5;font-size:11px;letter-spacing:.24em;color:#A39C90}
+html body .sw .colophon .rule-double{flex:0 0 100%;margin:0 0 22px}
+html body .sw .colophon>span:first-of-type{flex:0 0 100%;font-size:13px;letter-spacing:.42em;text-indent:.42em;color:#CDB98F}
+html body .sw .colophon>span{flex:0 0 100%;text-indent:.24em}
+html body .sw .colophon #colo-year{font-size:11px;letter-spacing:.32em;text-indent:.32em;color:#7F786D}
