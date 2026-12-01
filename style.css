@@ -4766,3 +4766,12 @@ html body .sw .colophon .rule-double{flex:0 0 100%;margin:0 0 22px}
 html body .sw .colophon>span:first-of-type{flex:0 0 100%;font-size:13px;letter-spacing:.42em;text-indent:.42em;color:#CDB98F}
 html body .sw .colophon>span{flex:0 0 100%;text-indent:.24em}
 html body .sw .colophon #colo-year{font-size:11px;letter-spacing:.32em;text-indent:.32em;color:#7F786D}
+/* frontend 12-01: owner draft 'India' gap line (Backlog Now #1) + brand picker in the Publish selected bar (Now #2) */
+.sw .dl-draft{flex-wrap:wrap}
+.sw .dl-draft .dl-gap{flex:1 1 100%;font:400 12px/1.4 'Lux Text',sans-serif;letter-spacing:.03em;text-transform:none;color:#B9B0A2}
+.sw .dl-draft .dl-gap.ok{color:#9fd3a2}
+.sw .dl-draft .dl-gap.bad{color:#E8A08A}
+.dl-pubsel{flex-wrap:wrap}
+.dl-pubsel-b{order:-1;flex:1 1 100%;min-height:40px;padding:0 10px;font:400 13px 'Lux Text',sans-serif;color:#E9D3A0;background:#14110c;border:1px solid rgba(201,169,106,.45);border-radius:3px;cursor:pointer}
+.dl-pubsel-b[hidden]{display:none}
+.dl-pubsel-b:disabled{opacity:.5;cursor:default}
