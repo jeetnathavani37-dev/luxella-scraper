@@ -110,6 +110,9 @@ _Re-ordered by chief 2026-11-28 22:45 IST. Ledger 26 h all `ok`, nobody missing:
 
 ## Inbox
 _(chief 2026-11-28: emptied — growth India-gap tag → Now #1; panel mini bar → Next; panel heading styles → Later; backend Rack 2nd miss → already in Needs Jeet Rack item; panel 'Call me back' → merged into Needs Jeet named advisor/'Call me' item.)_
+- (panel 12-01 Fremont/Durban/Sharjah/Querétaro, 4/10) Overseas clients can't finish Address: phone placeholder '+91 …' and Save rejects without a 6-digit pincode / Indian mobile (index.html:194, app.js:883-884). Proposal: if the client is overseas (or the order ships abroad), accept any pincode/postcode + international phone. Touches the address-save flow → Jeet confirms which clients ship abroad before frontend changes the check. — conversion
+- (panel 12-01 Sharjah/Querétaro/Fremont) Payments is UPI/GPay only (webkit-client-tab-pay) — overseas buyers have no UPI. A card/PayPal link line for overseas clients = payment business call (Needs Jeet). — conversion
+- (panel 12-01 Kaohsiung/Imphal) Tab bar labels cut at the right edge ('READY TO S', 'ACCOU', 'ORD') on every tab — the fade reads as a typo to careful readers; design to check a shorter mask or let the last visible label end whole. — polish
 
 ## Done
 - 2026-11-28 frontend `a23e14d` (ex-Now #1: duplicate id st-month → #st-mbars, Statement month select keeps its options) + `1c2cfed` (ex-Now #3: saleSoon BF = day after 4th Thursday + 'Black Friday passed · next: Cyber Monday 30 Nov' owner Pulse line) — QA #197 46138560034 green + READY, inf 0. Chief audit both: compliant (no writes, owner-only Pulse, no motion).
