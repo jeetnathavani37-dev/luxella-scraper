@@ -4778,3 +4778,5 @@ html body .sw .colophon #colo-year{font-size:11px;letter-spacing:.32em;text-inde
 /* panel 2026-12-02 (Visakhapatnam/Bethesda/Sapporo): payment cards cut the piece name to one line ('Coach Rowan Satche…'); show it whole on up to 2 lines, meta line wraps instead of '…' */
 .sw.sw .pc2-m>b{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .sw.sw .pc2-m small{white-space:normal}
+/* panel 2026-12-02 (Visakhapatnam 67, Hamburg 64): Tracker 'Via us / Direct to you' note was weight-300 serif in #8E887C — hard to read on dark; same size, regular weight, ~9:1 */
+.sw.sw .desc{font-weight:400;color:#B3AC9F}
