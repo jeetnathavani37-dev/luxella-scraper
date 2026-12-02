@@ -110,6 +110,9 @@ _Re-ordered by chief 2026-12-01 22:45 IST. **Fleet outage 28 Nov 18:48 → 1 Dec
 
 ## Inbox
 _(chief 2026-12-01: emptied — growth GAP refresh → Now #1; panel tab labels → Now #2(k); panel overseas Address + overseas payment → Needs Jeet; backend late sync → Needs Jeet scheduler item.)_
+- (panel 12-02, Sapporo/Visakhapatnam/Bethesda) Piece names still Title Case on Address/Stats/Activity/To-dos ('Coach Rowan Satchel In Pebble Leather') — one display helper (lower-case in/and/of/with) applied at render only; r.item is also a key (photos.notes/pslug, stages) so do NOT mutate the data. Payments cards no longer cut names (7706746). — polish
+- (panel 12-02, Riffa/Fujairah — Needs Jeet wording) 'Gift-wrapped, delivered anywhere in India' line for overseas families ordering gifts home; 4/10 Gulf/US buyers asked. Promise = Jeet. — conversion
+- (panel 12-02) Stats 'Orders by month' (#st-mbars) now visible in chromium-client-tab-st (QA #209) — Next item can close after a look at the bars.
 
 ## Done
 - 2026-12-01 panel `4d51a6e` (empty 'Address book' card hidden for clients) + `c2614a5` (mini bar numbers 13px, labels 11px — closes Next Patiala item) — QA #205/#206 green + deploy. Chief audit 4d51a6e: compliant (hides only #addrbook's own card).
