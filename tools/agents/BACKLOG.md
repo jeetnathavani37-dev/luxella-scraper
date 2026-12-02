@@ -114,6 +114,8 @@ _(chief 2026-12-01: emptied — growth GAP refresh → Now #1; panel tab labels 
 - (panel 12-02, Sapporo/Visakhapatnam/Bethesda) Piece names still Title Case on Address/Stats/Activity/To-dos ('Coach Rowan Satchel In Pebble Leather') — one display helper (lower-case in/and/of/with) applied at render only; r.item is also a key (photos.notes/pslug, stages) so do NOT mutate the data. Payments cards no longer cut names (7706746). — polish
 - (panel 12-02, Riffa/Fujairah — Needs Jeet wording) 'Gift-wrapped, delivered anywhere in India' line for overseas families ordering gifts home; 4/10 Gulf/US buyers asked. Promise = Jeet. — conversion
 - (panel 12-02) Stats 'Orders by month' (#st-mbars) now visible in chromium-client-tab-st (QA #209) — Next item can close after a look at the bars.
+- (frontend 12-02) Now #1 shipped b1d25b2 (GAP map → Nykaa 1 Dec, +6 MK drafts; owner Pulse 'Black Friday + Cyber Monday passed with 0 live drops', 7-day window, display only) and Now #2(k) 9681704 (tab label running >10px under the 'more tabs' arrow fades out whole, neworder.js tr()/.lx-tc). QA #213 46869281967 green + READY, 0 metric diffs: webkit tab-pol 'ACCOU' and tab-ig 'READY TO S' gone, tab-ov 'Instagram' still shows. Can close. Now #2(d) scroll-margin-top still open.
+- (frontend 12-02) Tab-row style pile: .sw .tabs has ~12 overriding rules (style.css:76,168,225,574,960,1061,1072,1088,1260,1467,1475,1723,1929,4516-4517,4719) — fold into one block during the consolidation pass. — reliability
 
 ## Done
 - 2026-12-01 panel `4d51a6e` (empty 'Address book' card hidden for clients) + `c2614a5` (mini bar numbers 13px, labels 11px — closes Next Patiala item) — QA #205/#206 green + deploy. Chief audit 4d51a6e: compliant (hides only #addrbook's own card).
