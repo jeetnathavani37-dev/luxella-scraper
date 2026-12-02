@@ -144,9 +144,9 @@
   tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));[...dots.children].forEach((b,j)=>b.className=j===i?'on':'');n.textContent=(i+1)+'/'+L.length;},{passive:true});}
  /* card */
  /* owner-only, display only (Backlog Now #1): India price check vs Nykaa sale prices from tools/agents/growth/2026-11-28.md. The gap is computed from each draft's own price; 0 = checked, not on Nykaa. Refresh from the latest growth file. Never changes a price (§4). */
- const GAPD='28 Nov';
+ const GAPD='1 Dec';
  const GAP=[['coach','swinger 20',20480],['michael kors','jet set large pebbled leather convertible crossbody',10990],['michael kors','voyager large saffiano',24990],['michael kors','arden large pebbled leather tote',19990],['michael kors','arden medium top-zip satchel',19990],['coach','corner zip wristlet in signature canvas with stripe',9490],['coach','medium corner zip wallet',17990],
-  ['michael kors','jet set large signature logo shoulder',0],['michael kors','ashton small messenger',0],['michael kors','maya small signature logo crossbody',0],['michael kors','mina large chain shoulder',0],['michael kors','bernie large pebbled leather tote',0],['michael kors','christina large pebbled leather shoulder',0],['michael kors','greta small leather satchel',0],['michael kors','jet set small pebbled leather convertible wristlet',0]];
+  ['michael kors','jet set large signature logo shoulder',0],['michael kors','ashton small messenger',0],['michael kors','maya small signature logo crossbody',0],['michael kors','mina large chain shoulder',0],['michael kors','bernie large pebbled leather tote',0],['michael kors','christina large pebbled leather shoulder',29990],['michael kors','merritt small signature logo convertible shoulder',16990],['michael kors','jet set travel small pebbled leather convertible crossbody',16990],['michael kors','merritt small pebbled leather convertible crossbody',0],['michael kors','merritt medium signature logo convertible shoulder',0],['michael kors','marilyn medium saffiano leather satchel',0],['michael kors','soho medium quilted tote',0],['michael kors','greta small leather satchel',0],['michael kors','jet set small pebbled leather convertible wristlet',0]];
  function gapTag(d){const b=String(d.brand||'').toLowerCase().trim(),t=String(d.title||'').toLowerCase();const g=GAP.find(x=>b===x[0]&&t.includes(x[1]));const p=num(d.price);const R=v=>'₹'+Number(v).toLocaleString('en-IN');let s,k='';
   if(!g)s='India · not checked';else if(!g[2])s='India · not on Nykaa · '+GAPD;else if(!p)s='India · Nykaa '+R(g[2])+' · '+GAPD;
   else{const v=Math.round((p-g[2])/g[2]*100);if(Math.abs(v)<5)s='India · similar to Nykaa';else if(v<0){s='India · cheaper '+(-v)+'%';k=' ok';}else{s='India · costlier '+v+'%';k=' bad';}s+=' · '+GAPD;}
@@ -999,7 +999,10 @@
   const pd=$('pane-deals');PUBBAR.hidden=!own()||!SELD.size||!!(pd&&pd.hidden);if(!PUBGO){PUBBAR.querySelector('.dl-pubsel-n').textContent=SELD.size+' selected';
    const bs=PUBBAR.querySelector('.dl-pubsel-b');if(bs){const m=new Map();rows.forEach(r=>{const d=r.data||{};const b=String(d.brand||'').trim();if(d.draft&&b&&!SELD.has(r.id))m.set(b,(m.get(b)||0)+1);});bs.textContent='';const o0=el('option',null,'Add all drafts of a brand');o0.value='';bs.appendChild(o0);[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([b,k])=>{const o=el('option',null,b+' \u00B7 '+k+' more');o.value=b;bs.appendChild(o);});bs.hidden=!m.size;}}}
  /* known sale days (IST date strings) for the owner Pulse nudge — display only */
- function saleSoon(t){const Y=+t.slice(0,4);const w=new Date(Date.UTC(Y,10,1)).getUTCDay();const bf=Y+'-11-'+String(1+((4-w+7)%7)+22).padStart(2,'0');const L=[['Black Friday',bf],['Cyber Monday',addD(bf,3)],['Boxing Day',Y+'-12-26']];
+ function saleDays(Y){const w=new Date(Date.UTC(Y,10,1)).getUTCDay();const bf=Y+'-11-'+String(1+((4-w+7)%7)+22).padStart(2,'0');return [['Black Friday',bf],['Cyber Monday',addD(bf,3)],['Boxing Day',Y+'-12-26']];}
+ /* sale days of the last 7 days with no live drop from 3 days before the first of them — display only */
+ function salePassed(t,lt){const Y=+t.slice(0,4);const p=saleDays(Y-1).concat(saleDays(Y)).filter(x=>x[1]<t&&addD(x[1],7)>=t);if(!p.length)return '';const from=Date.parse(addD(p[0][1],-3)+'T00:00:00+05:30');if(isFinite(lt)&&lt>=from)return '';return p.map(x=>x[0]).join(' + ')+' passed with 0 live drops';}
+ function saleSoon(t){const Y=+t.slice(0,4);const L=saleDays(Y);
   /* bf = day after the 4th Thursday of November */
   for(const [n,d] of L){if(d===t)return n+' today';if(d===addD(t,1))return n+' tomorrow';}
   for(let i=0;i<L.length;i++){if(addD(L[i][1],1)===t){const nx=L.find(x=>x[1]>t);return L[i][0]+' passed'+(nx?' · next: '+nx[0]+' '+(+nx[1].slice(8))+' '+(nx[1].slice(5,7)==='11'?'Nov':'Dec'):'');}}return '';}
@@ -1015,7 +1018,7 @@
   const stale=P.filter(x=>{const d=x.data||{};if(!dtx(d.draft))return false;const t=T((d.draft&&d.draft.at)||d.at);return isFinite(t)&&now-t>12*36e5;});
   const oldest=stale.reduce((m,x)=>{const t=T((x.data||{}).at);return isFinite(t)&&t<m?t:m;},now);
   const parts=[];const quiet=isFinite(lt)&&now-lt>=864e5;
-  const sale=(!isFinite(lt)||now-lt>=5*864e5)?saleSoon(today()):'';if(sale)parts.push(sale);
+  let sale=(!isFinite(lt)||now-lt>=5*864e5)?saleSoon(today()):'';const sp=salePassed(today(),lt);if(sp&&!/ (today|tomorrow)$/.test(sale))sale=sp;if(sale)parts.push(sale);
   parts.push(!isFinite(lt)?'No live drop yet':quiet?'No live drop in '+age(now-lt):'Last drop '+age(now-lt)+' ago');
   if(drafts)parts.push(drafts+' draft'+(drafts===1?'':'s')+' ready'+(now-od>=864e5?' · oldest '+age(now-od):''));
   if(dark.length)parts.push('0 live in Collection: '+dark.slice(0,3).join(', ')+(dark.length>3?' +'+(dark.length-3):''));
