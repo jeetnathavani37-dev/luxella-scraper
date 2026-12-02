@@ -4780,3 +4780,5 @@ html body .sw .colophon #colo-year{font-size:11px;letter-spacing:.32em;text-inde
 .sw.sw .pc2-m small{white-space:normal}
 /* panel 2026-12-02 (Visakhapatnam 67, Hamburg 64): Tracker 'Via us / Direct to you' note was weight-300 serif in #8E887C — hard to read on dark; same size, regular weight, ~9:1 */
 .sw.sw .desc{font-weight:400;color:#B3AC9F}
+/* frontend 2026-12-02 (Backlog Now #2k): a tab label cut by the right 'more tabs' arrow fades out whole (neworder.js .lx-tc), so the bar never reads 'ACCOU' / 'READY TO S' */
+html body .sw .tabs .tab.lx-tc{opacity:0!important;pointer-events:none;transition:opacity .2s ease,color .3s ease!important}

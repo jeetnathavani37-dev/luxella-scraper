@@ -266,8 +266,12 @@ wait(()=>document.querySelector('.sw .tabs')&&$('tab-ov'),()=>{
   if(c&&c.u!==t){const hide=clamp(c.x+c.w),show=clamp(c.x),fits=v=>a.x>=v&&a.x+a.w<=v+W-(v>=max-1?0:arrow);
    if(fits(show))l=show;else if(hide===c.x+c.w&&fits(hide))l=hide;}
   return l;};
- let tq=0;const tl=()=>{tq=0;tabs.classList.toggle('lx-tl',tabs.scrollLeft>2&&!!cutAt(geo(),tabs.scrollLeft));};
- tabs.addEventListener('scroll',()=>{if(!tq)tq=requestAnimationFrame(tl);},{passive:true});setTimeout(tl,400);
+ /* panel 12-01/12-02: the right 'more tabs' arrow cut the last label ('READY TO S', 'ACCOU').
+    A label whose text runs >10px under the arrow's solid part is faded out whole (.lx-tc) so the row ends on full words. */
+ const tr=()=>{const nx=tabs.querySelector('.tabs-next');const on=!!nx&&!nx.hidden&&nx.offsetWidth>0;const lim=on?nx.getBoundingClientRect().left+nx.offsetWidth*.42-2:0;
+  tabs.querySelectorAll('.tab').forEach(u=>{let c=false;if(on&&u.getAttribute('aria-selected')!=='true'){const r=u.getBoundingClientRect();c=r.width>0&&r.left<lim&&r.right-(parseFloat(getComputedStyle(u).paddingRight)||0)>lim+10;}if(u.classList.contains('lx-tc')!==c)u.classList.toggle('lx-tc',c);});};
+ let tq=0;const tl=()=>{tq=0;tabs.classList.toggle('lx-tl',tabs.scrollLeft>2&&!!cutAt(geo(),tabs.scrollLeft));tr();};
+ tabs.addEventListener('scroll',()=>{if(!tq)tq=requestAnimationFrame(tl);},{passive:true});setTimeout(tl,400);setTimeout(tl,1600);window.addEventListener('resize',()=>{if(!tq)tq=requestAnimationFrame(tl);},{passive:true});
  tabs.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{try{tabs.scrollTo({left:place(t),behavior:'smooth'});}catch(e){}setTimeout(()=>{try{const pn=$(t.id.replace('tab-','pane-'));if(!pn)return;const y=pn.getBoundingClientRect().top+window.scrollY-tabs.offsetHeight-12;if(window.scrollY>y+4)window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}catch(e){}},40);}));
 });
 
