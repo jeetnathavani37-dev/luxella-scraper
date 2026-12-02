@@ -4775,3 +4775,6 @@ html body .sw .colophon #colo-year{font-size:11px;letter-spacing:.32em;text-inde
 .dl-pubsel-b{order:-1;flex:1 1 100%;min-height:40px;padding:0 10px;font:400 13px 'Lux Text',sans-serif;color:#E9D3A0;background:#14110c;border:1px solid rgba(201,169,106,.45);border-radius:3px;cursor:pointer}
 .dl-pubsel-b[hidden]{display:none}
 .dl-pubsel-b:disabled{opacity:.5;cursor:default}
+/* panel 2026-12-02 (Visakhapatnam/Bethesda/Sapporo): payment cards cut the piece name to one line ('Coach Rowan Satche…'); show it whole on up to 2 lines, meta line wraps instead of '…' */
+.sw.sw .pc2-m>b{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.sw.sw .pc2-m small{white-space:normal}
