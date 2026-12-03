@@ -1799,8 +1799,10 @@
   const how=el('details','dl-ig-how');how.appendChild(el('summary',null,'How to post · Instagram & WhatsApp'));const ol=el('ol');['Instagram story: tap “Post to Instagram” → Instagram → Story. Add the Link sticker and paste (the link is already copied).','Reel: Share reel → Instagram → Reels. The caption is copied — paste it.','WhatsApp status: share the story images → WhatsApp → My status.','WhatsApp channel or group: make the PDF → Share to my channel (your saved links open in one tap).'].forEach(t=>ol.appendChild(el('li',null,t)));how.appendChild(ol);w.appendChild(how);}
  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#tab-ig'))setTimeout(async()=>{igStudio();if(!rows.length){await load();igStudio();}},30);});
  /* ---------- Overview: editorial invitation banner + site-wide reveal ---------- */
- function ovHero(){const pn=$('pane-ov');if(!pn)return;const old=$('lx-ovh');if(old)old.remove();const h=el('section','pe');h.id='lx-ovh';
+ function ovHero(){const pn=$('pane-ov');if(!pn)return;
   const n=rows.filter(r=>r.day===today()&&!(r.data||{}).draft).length;const first=String((window.LX_CLIENT&&window.LX_CLIENT.name)||'').split(' ')[0];
+  /* frontend 12-03: built once at boot and rebuilt only when its text changes; a rebuild never replays the entrance (webkit QA #213/#214 caught an empty red card mid-fade) */
+  const key=[LOCKED&&!own(),n,first].join('|');const old=$('lx-ovh');if(old&&old.__k===key&&old.parentNode===pn)return;const h=el('section','pe');h.id='lx-ovh';h.__k=key;if(old){old.remove();h.classList.add('pe-q');}
   const tx=el('div','pe-tx');tx.appendChild(el('em','pe-dear','Dear '+(first||'client')+','));const t=el('h3','pe-t');t.appendChild(el('small',null,'The Luxella'));t.appendChild(el('span',null,'Private Edit'));tx.appendChild(t);
   const ru=el('div','pe-rule');ru.appendChild(el('i'));ru.appendChild(el('b',null,'✦'));ru.appendChild(el('i'));tx.appendChild(ru);
   tx.appendChild(el('p','pe-s',LOCKED&&!own()?'Opening soon. Your concierge will tell you first.':n?(n+' new '+(n>1?'pieces':'piece')+', chosen for you tonight.'):'New pieces are presented every evening.'));if(!(LOCKED&&!own()))tx.appendChild(el('span','pe-d',longDate()));h.appendChild(tx);
@@ -1817,7 +1819,7 @@
  function leaveEdit(go){if(!IMM)return;IMM=false;document.body.classList.remove('dl-imm');if(go){const o=$('tab-ov');if(o)o.click();}}
  addEventListener('popstate',()=>{if(IMM&&!(history.state&&history.state.lxEdit))leaveEdit(true);});
  {const w=setInterval(()=>{const pn=$('pane-deals');if(!pn)return;clearInterval(w);new MutationObserver(()=>{if(pn.hidden)leaveEdit(false);else enterEdit();}).observe(pn,{attributes:true,attributeFilter:['hidden']});if(!pn.hidden){const o=$('tab-ov');if(o)o.click();}},200);}
- function boot(){if(!$('pane-deals'))return;if(!$('deals-key')){const kk=el('div');kk.id='deals-key';const o=$('deals-owner');o.parentNode.insertBefore(kk,o);}keyBar();if(!$('deals-margin')){const mg=el('div');mg.id='deals-margin';const o=$('deals-owner');o.parentNode.insertBefore(mg,o.nextSibling);}ownerPanel();hookPrefs();marginPanel();load();}
+ function boot(){if(!$('pane-deals'))return;if(!$('deals-key')){const kk=el('div');kk.id='deals-key';const o=$('deals-owner');o.parentNode.insertBefore(kk,o);}keyBar();if(!$('deals-margin')){const mg=el('div');mg.id='deals-margin';const o=$('deals-owner');o.parentNode.insertBefore(mg,o.nextSibling);}ownerPanel();hookPrefs();marginPanel();try{ovHero();}catch(e){}load();}
  let n=0;const t=setInterval(()=>{n++;if(window.lx&&window.lx.deals&&document.getElementById('pane-deals')&&typeof photos!=='undefined'){clearInterval(t);boot();}else if(n>200)clearInterval(t);},150);
  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#tab-deals')){if(e.isTrusted||window.__lxForceIntro)intro();setTimeout(()=>{keyBar();ownerPanel();marginPanel();load();},50);}});
 })();

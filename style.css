@@ -3362,7 +3362,9 @@ body.cl-on{overflow:hidden}
 /* ===== The Luxella Private Edit · velvet envelope ===== */
 .pe{position:relative;margin:0 0 22px;padding:30px 20px 26px;border-radius:22px;overflow:hidden;cursor:pointer;text-align:center;background:radial-gradient(110% 80% at 50% 0%,#5a1622 0%,#3a0c15 45%,#22070c 100%);border:1px solid rgba(201,163,94,.3)}
 .pe:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),radial-gradient(60% 40% at 50% 100%,rgba(0,0,0,.35),transparent);pointer-events:none}
-.pe-tx{position:relative;z-index:2;animation:peIn 1s cubic-bezier(.22,1,.36,1) both}@keyframes peIn{from{opacity:0;transform:translateY(12px)}}
+.pe-tx{position:relative;z-index:2}
+/* frontend 12-03: card and text arrive together (no empty red box), .5s opacity only; a rebuild (.pe-q) does not replay it */
+.pe{animation:peIn .5s ease-out both}.pe.pe-q{animation:none}@keyframes peIn{from{opacity:0}}
 .pe-dear{display:block;font:italic 400 30px/1 'Lx Playfair','Lux Display',Georgia,serif;color:#F3E6D2}
 .pe-t{margin:10px 0 0;text-transform:none;letter-spacing:0}.pe-t small{display:block;font:500 12px 'Lux Label',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#E9D3A6}
 .pe-t span{display:block;margin-top:6px;font:400 clamp(30px,9.5vw,44px)/1 'Lx Bodoni','Lux Display',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(180deg,#f7e3a8,#c99a3e 55%,#f1d58e);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -3384,7 +3386,7 @@ body.cl-on{overflow:hidden}
 .pe.open .pe-seal{transform:translate(-50%,-50%) scale(1.3) rotate(-25deg);opacity:0}
 .pe.open .pe-flap{transform:rotateX(180deg);z-index:0}
 .pe.open .pe-cards figure{transform:translateX(calc(-50% + (var(--i) - 1)*80%)) rotate(calc((var(--i) - 1)*9deg)) translateY(-28%)}
-@media (prefers-reduced-motion: reduce){.pe *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion: reduce){.pe,.pe *{animation:none!important;transition:none!important}}
 /* photos never cropped */
 .dl-deck img,.dl-g .dl-pc-ph img,.dl-c img{object-fit:contain!important;object-position:center!important;background:#f4f2ee}
 .dl-deck [class*="-ph"],.dl-deck figure,.dl-deck .dl-c>div:first-child{background:#f4f2ee!important;overflow:hidden}
