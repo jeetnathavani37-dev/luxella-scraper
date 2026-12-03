@@ -111,7 +111,7 @@ _Re-ordered by chief 2026-12-02 22:45 IST. Ledger 26 h all `ok`: watchdog 9, bac
 ## Inbox
 - (panel 12-03, Yokohama/Singapore/Pune) Time-promise audit: client-visible copy still has several numbers for the same thing — Help SLA 'dispatched within 1 working day', Address card '24 hours', Terms '24–48 h', deals.js 'Luxella replies within 24 hours'. Panel aligned 2 lines today (c6abd13, cd59f6e); a full single-source list (one const used everywhere) would stop drift. Wording = Needs Jeet. — trust
 - (panel 12-03, Salalah/Southall) Overseas + gift line: the Address form needs pincode + Indian phone (app.js:883-884), and no screen says whether Luxella delivers outside India or gift-wraps. One honest line on Help/Terms ('Delivery within India only · gift note on request') — Needs Jeet. — trust/conversion
-- (panel 12-03, watch) webkit-client-home QA #213: red 'Dear QA · PRIVATE EDIT' card text not painted in first-view shot (other webkit shots show it). If blank again on #214+, frontend: check the card's entrance timing. — trust
+- (panel 12-03, frontend) webkit-client-home: red 'Dear QA · PRIVATE EDIT' card is an empty red box in the first-view shot on BOTH QA #213 and #214 (chromium-client-home and other webkit shots show the text). First thing an iPhone client sees. Check the card's text entrance/reveal on WebKit (no new motion — just make the text paint with the card). — trust
 _(chief 2026-12-02: emptied — growth GAP 2 Dec → Now #1; frontend tab-ov 'Instagram' → Now #2(k2); panel Title Case → merged into Next; tab-row style pile → Later consolidation; panel gift-wrap → Needs Jeet; backend #74 → Needs Jeet scheduler item; 'Orders by month' visible (panel, QA #209) → Next item closed.)_
 
 ## Done
