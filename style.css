@@ -4210,7 +4210,7 @@ body:has(.ed-sh) .ed-pill{display:none}
 .hv-ey{display:block;font:600 9px 'Lux Label',sans-serif;letter-spacing:.34em;color:#C9A35E}
 .hv-orb{margin:22px auto 14px;width:108px;height:108px;border-radius:50%;border:0;display:grid;place-items:center;color:#1a1208;background:radial-gradient(circle at 35% 30%,#fff3cf,#e9c98a 45%,#a8792a);box-shadow:0 0 0 10px rgba(233,201,138,.08),0 0 0 22px rgba(233,201,138,.04),0 18px 40px rgba(0,0,0,.6)}
 .hv-orb.on{animation:hvPulse 1.3s ease-in-out infinite}
-.hv-orb.off{opacity:.5}
+/* panel 4 Dec: no speech recognition = the mic does nothing; a dimmed gold orb still looked tappable (webkit-client-voice-open) — hide it, the type box is the way in */.hv-orb.off{display:none}
 @keyframes hvPulse{0%,100%{box-shadow:0 0 0 10px rgba(233,201,138,.12),0 0 0 22px rgba(233,201,138,.05)}50%{box-shadow:0 0 0 18px rgba(233,201,138,.18),0 0 0 36px rgba(233,201,138,.06)}}
 .hv-st{font:italic 400 18px 'Lx Playfair',Georgia,serif;color:#EADBB8}
 .hv-tx{min-height:22px;margin:8px 0 14px;font:400 14px 'Lux Text',sans-serif;color:#F1D58E}
