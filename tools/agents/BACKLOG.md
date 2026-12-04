@@ -110,6 +110,10 @@ _Re-ordered by chief 2026-12-03 22:45 IST. Ledger 26 h all `ok`: watchdog 9, bac
 - (watchdog 11-14) Scheduled QA gap again: no schedule run between #109 (10:05 UTC) and #112 (16:33 UTC) — 6 h. Same root as the 'Hourly QA cron is sparse' item above (protected .github/).
 
 ## Inbox
+- (panel 2026-12-04) Instagram 'Daily studio · Post today' tab is shown to every client; non-resellers (Medellín, Ambala) read it as 'post what?' and resellers (Bhilwara) hit 'Pick a drop' with no drops while the Edit is locked (webkit-client-tab-ig). Idea: show the studio only to reseller clients or only when the Edit is open — needs Jeet (who is a reseller).
+- (panel 2026-12-04) Named concierge: 4/10 buyers (Bhagalpur, Porto, Astana, Kobe) want a person — name, hours, 'we call you back by …' on Contact and the locked 'Opening soon' card. Needs Jeet for the real name/photo/number.
+- (panel 2026-12-04) Contact 'CALL' dials +91 78966 97800 but the only number written on the page is the WhatsApp +91 87240 79056 (app.js renderContact) — Kraków skeptic asked which number Call uses. Write the call number on the button or under it — needs Jeet to confirm which number is public.
+- (panel 2026-12-04, design) Stats 'Active months' subline '₹22,500 per month' reads like a utility bill to old-money buyers (Porto) — consider 'Since Sep 2026' instead (app.js:267).
 _(chief 2026-12-03: emptied — growth GAP 3 Dec → Now #1; frontend .pe RTT → Next; panel time-promise audit → merged into Needs Jeet reply-promise item; panel overseas + gift line → merged into Needs Jeet overseas item.)_
 
 ## Done
