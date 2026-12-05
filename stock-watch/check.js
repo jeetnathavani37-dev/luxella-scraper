@@ -4,7 +4,10 @@ const path = require('path');
 
 const TARGETS = JSON.parse(fs.readFileSync(path.join(__dirname, 'targets.json'), 'utf8'));
 const STATE_PATH = path.join(__dirname, 'state.json');
+const ALERT_PATH = path.join(__dirname, 'alert.json');
 
+// Telegram is optional. If the two secrets are absent the workflow still
+// alerts by opening a GitHub issue, which the GitHub mobile app pushes.
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
@@ -13,16 +16,17 @@ function loadState() {
 }
 
 async function tg(text) {
-  if (!TOKEN || !CHAT_ID) {
-    console.log('[tg] secrets missing, would have sent:\n' + text);
-    return;
+  if (!TOKEN || !CHAT_ID) return;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text })
+    });
+    if (!res.ok) console.error('[tg] failed', res.status);
+  } catch (e) {
+    console.error('[tg] error', e.message);
   }
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: CHAT_ID, text, disable_web_page_preview: false })
-  });
-  if (!res.ok) console.error('[tg] failed', res.status, await res.text());
 }
 
 async function check(page, target) {
@@ -57,6 +61,9 @@ async function check(page, target) {
 
 (async () => {
   const state = loadState();
+  const alerts = [];
+  let changed = false;
+
   const browser = await chromium.launch();
   const ctx = await browser.newContext({
     userAgent:
@@ -65,8 +72,6 @@ async function check(page, target) {
     viewport: { width: 1280, height: 900 }
   });
   const page = await ctx.newPage();
-
-  let changed = false;
 
   for (const target of TARGETS) {
     let result;
@@ -81,9 +86,12 @@ async function check(page, target) {
     console.log(`${target.name}: ${prev.status} -> ${result.status} (${result.price || 'no price'})`);
 
     if (result.status === 'IN' && prev.status !== 'IN') {
-      await tg(
-        `🚨 IN STOCK\n\n${target.name}\n${result.price ? 'Price: ' + result.price + '\n' : ''}\nOrder now:\n${target.url}`
-      );
+      const text =
+        `IN STOCK: ${target.name}\n` +
+        (result.price ? `Price: ${result.price}\n` : '') +
+        `\nOrder now: ${target.url}`;
+      alerts.push({ name: target.name, price: result.price, url: target.url, text });
+      await tg(text);
     }
 
     if (result.status !== prev.status || result.price !== prev.price) {
@@ -96,6 +104,9 @@ async function check(page, target) {
 
   if (changed) {
     fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2) + '\n');
-    console.log('state updated');
+  }
+  if (alerts.length) {
+    fs.writeFileSync(ALERT_PATH, JSON.stringify(alerts, null, 2) + '\n');
+    console.log('ALERT written for', alerts.length, 'item(s)');
   }
 })();

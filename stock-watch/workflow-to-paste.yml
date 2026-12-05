@@ -1,5 +1,5 @@
-# Copy this file to .github/workflows/stock-watch.yml
-# (my token cannot write workflow files, so this one step is manual)
+# Copy this whole file into a new file at: .github/workflows/stock-watch.yml
+# (GitHub blocks apps from writing workflow files, so this one step is manual)
 
 name: stock-watch
 
@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: stock-watch
@@ -39,6 +40,15 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node check.js
+
+      - name: Open issue if back in stock
+        if: hashFiles('stock-watch/alert.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e "const a=require('./stock-watch/alert.json');console.log(a.map(x=>x.text).join('\n\n'))" > body.txt
+          gh issue create --title "IN STOCK alert" --body-file body.txt
+          rm stock-watch/alert.json
 
       - name: Save state
         run: |
