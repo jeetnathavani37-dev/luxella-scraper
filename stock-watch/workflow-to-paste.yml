@@ -1,0 +1,51 @@
+# Copy this file to .github/workflows/stock-watch.yml
+# (my token cannot write workflow files, so this one step is manual)
+
+name: stock-watch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install deps
+        working-directory: stock-watch
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: stock-watch
+        run: npx playwright install --with-deps chromium
+
+      - name: Check stock
+        working-directory: stock-watch
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node check.js
+
+      - name: Save state
+        run: |
+          if [ -n "$(git status --porcelain stock-watch/state.json)" ]; then
+            git config user.name 'stock-watch'
+            git config user.email 'actions@github.com'
+            git add stock-watch/state.json
+            git commit -m 'stock-watch: update state'
+            git push
+          fi
