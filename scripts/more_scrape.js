@@ -2,6 +2,7 @@
 // Same item format as scripts/outlet_scrape.js; the lx-catalog edge function prices each item (currency/tax aware) and caps at ₹1L.
 // Usage: LX_CAT_KEY=... CHROME=... node scripts/more_scrape.js [shopify,sephora,macys,strath,furla]   (SHOPS=karlparis,dkny to limit Shopify brands)
 const { chromium } = require('playwright');
+const { retireStale } = require('./retire');
 const KEY = process.env.LX_CAT_KEY || (process.env.LX_CAT_KEY_FILE ? require('fs').readFileSync(process.env.LX_CAT_KEY_FILE, 'utf8').trim() : ''); const FN = 'https://qzripzgbstvxkfobzhyv.supabase.co/functions/v1/lx-catalog';
 const EXE = process.env.CHROME || undefined;
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
@@ -27,8 +28,10 @@ const SHOPS = [
   ['calpak', 'cp_', 'Calpak', 'https://www.calpaktravel.com', 'USD', 'lifestyle', '2–3 weeks', false],
   ['stanley', 'st_', 'Stanley 1913', 'https://www.stanley1913.com', 'USD', 'lifestyle', '2–3 weeks', false],
 ];
+// Stores whose unseen pieces are hidden right after a good run (min pieces the run must save first).
+const RETIRE_MIN = { karlparis: 500 };
 async function shopify(only) {
-  let total = 0; const res = {};
+  let total = 0; const res = {}; const started = new Date().toISOString();
   for (const [key, prefix, brand, dom, cur, seg, eta, womenOnly] of SHOPS) {
     if (only && !only.includes(key)) continue;
     const P = [];
@@ -53,6 +56,7 @@ async function shopify(only) {
       items.push({ id: prefix + p.id, sku: String((V[0] && V[0].sku) || p.handle).slice(0, 60), brand, title: clean(p.title), category: clean(p.product_type) || '', gender, price, cur, tax: 0, regular: cmp > price ? cmp : null, images: imgs.slice(0, 8), colours, sizes, story: paras(p.body_html), details: bullets(p.body_html), url: dom + '/products/' + p.handle, store: dom.replace(/^https?:\/\/(www\.)?/, ''), eta, segment: seg, detail_ok: true, trend: Math.round(50 * (1 - pos / P.length) * 10) / 10 });
     });
     const s = await send(items); res[key] = s; total += s; console.log(new Date().toISOString().slice(11, 19), 'shop', key, 'products', P.length, 'saved', s);
+    if (RETIRE_MIN[key]) await retireStale(FN, KEY, prefix, started, s, RETIRE_MIN[key]);
   }
   console.log('shopify', JSON.stringify(res)); return total;
 }

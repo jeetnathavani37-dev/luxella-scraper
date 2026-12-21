@@ -4,6 +4,7 @@
 // Usage: LX_CAT_KEY=... CHROME=/path/to/chrome node scripts/market_scrape.js ssense,flannels,rack,tedbaker
 const fs = require('fs'); const path = require('path');
 const { chromium } = require('playwright');
+const { retireStale } = require('./retire');
 const KEY = process.env.LX_CAT_KEY || (process.env.LX_CAT_KEY_FILE ? require('fs').readFileSync(process.env.LX_CAT_KEY_FILE, 'utf8').trim() : ''); const FN = 'https://qzripzgbstvxkfobzhyv.supabase.co/functions/v1/lx-catalog';
 const EXE = process.env.CHROME || undefined; const CAP = Number(process.env.CAP || 1500);
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
@@ -207,7 +208,7 @@ async function tedbaker(b) {
   const b = await chromium.launch({ executablePath: EXE, args: ['--no-sandbox', '--headless=new', '--disable-blink-features=AutomationControlled'] });
   const res = {}; const started = new Date().toISOString();
   const run = async (k, f) => { if (!which.includes(k)) return; try { res[k] = await f(); } catch (e) { log(k, 'fail', e.message); res[k] = 0; } };
-  await run('flannels', () => flannels()); await run('tedbaker', () => tedbaker(b)); await run('rack', () => rack(b)); await run('ssense', () => ssense(b));
+  await run('flannels', () => flannels()); await run('tedbaker', () => tedbaker(b)); if (res.tedbaker) await retireStale(FN, KEY, 'tk_', started, res.tedbaker, 200); await run('rack', () => rack(b)); await run('ssense', () => ssense(b));
   if (which.includes('gilt')) { log('gilt: skipped — gilt.com answers every visit with a DataDome captcha (403)'); res.gilt = 0; }
   if (which.includes('saks')) { log('saks: skipped — saksoff5th.com online store has shut down'); res.saks = 0; }
   console.log('DONE', JSON.stringify(res), 'started', started);

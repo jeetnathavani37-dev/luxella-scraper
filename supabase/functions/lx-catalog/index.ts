@@ -50,13 +50,24 @@ const BRF = BR.map((b) => [fold(b), b] as [string, string]).sort((a, b) => b[0].
 const FIX: Record<string, string> = { "hermes": "Hermès", "louisvuitton": "Louis Vuitton", "blalenciaga": "Balenciaga", "chloe": "Chloé", "off white": "Off-White", "offwhite": "Off-White", "dr martens": "Dr. Martens", "maison mihara yasuhio": "Maison Mihara Yasuhiro", "alaia": "Alaïa", "bulgari": "Bvlgari" };
 const hash = (x: string) => { let h = 0; for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return Math.abs(h); };
 // Partner copies of these brands stay hidden while the brand's own outlet scrape is fresh (seen in 48 h).
-// When the outlet scrape is down (403 on GitHub IPs), the partner copies go live instead. Errors keep them hidden.
-const OUTLET_BRANDS: Record<string, string> = { "Michael Kors": "mk_", "Coach": "co_", "Kate Spade": "ks_" };
-let HIDE = new Set(Object.keys(OUTLET_BRANDS)); let hideAt = 0;
+// When the outlet scrape is down (403 on GitHub IPs), the partner copies go live instead.
+// The check reads the brand index (brand + src_kind='outlet', limit 1: ~30 ms). The old `id like 'mk_%'` count
+// seq-scanned all 1 lakh rows (~4.5 s) and hit the 8 s API timeout on most cold starts; the 500 made MK stay
+// hidden for good (0 MK pieces live since 28 Oct). On an error now: one retry, then keep the last known answer.
+const OUTLET_BRANDS = ["Michael Kors", "Coach", "Kate Spade"];
+let HIDE = new Set(OUTLET_BRANDS); let hideAt = 0;
+async function outletFresh(b: string, cut: string) {
+  for (let t = 0; t < 2; t++) {
+    const { data, error } = await db.from("lx_catalog").select("id").eq("brand", b).eq("src_kind", "outlet").gt("seen_at", cut).limit(1);
+    if (!error) return (data || []).length > 0;
+    console.log("hide check failed", b, error.message);
+  }
+  return null;
+}
 async function refreshHide() {
   if (Date.now() - hideAt < 36e5) return;
   const cut = new Date(Date.now() - 2 * 864e5).toISOString(); const next = new Set<string>();
-  for (const [b, pre] of Object.entries(OUTLET_BRANDS)) { const { count, error } = await db.from("lx_catalog").select("id", { count: "exact", head: true }).like("id", pre + "%").gt("seen_at", cut); if (error || (count || 0) > 0) next.add(b); }
+  for (const b of OUTLET_BRANDS) { const f = await outletFresh(b, cut); if (f === null ? HIDE.has(b) : f) next.add(b); }
   HIDE = next; hideAt = Date.now();
 }
 const POR = new Set(["Hermès","Louis Vuitton","Chanel","Dior","Gucci","Prada","Miu Miu","Bottega Veneta","Saint Laurent","Celine","Fendi","Loewe","Balenciaga","Valentino","Valentino Garavani","Givenchy","Versace","Burberry","Ferragamo","Loro Piana","Brunello Cucinelli","Moncler","Alexander McQueen","Christian Louboutin","Goyard","Cartier","Rolex","Omega","Bvlgari","Tom Ford","Dolce & Gabbana","Zegna","Tod's"]);
@@ -111,7 +122,17 @@ Deno.serve(async (req) => {
       for (let i = 0; i < rows.length; i += 200) { const e = await db.from("lx_catalog").upsert(rows.slice(i, i + 200), { onConflict: "id" }); if (e.error) return J({ ok: false, error: e.error.message }); await db.from("lx_catalog_src").upsert(srcs.slice(i, i + 200)); }
       return J({ ok: true, saved: rows.length });
     }
-    if (body.action === "retire") { const cut = String(body.before || ""); const store = String(body.prefix || ""); if (!cut || !store) return J({ ok: false }); const { count } = await db.from("lx_catalog").update({ active: false }, { count: "exact" }).like("id", store + "%").lt("seen_at", cut).eq("active", true); return J({ ok: true, retired: count }); }
+    if (body.action === "retire") {
+      // Hides one store's pieces not seen since `before` (the start of that store's run). `_` in the prefix is escaped:
+      // unescaped, "vb_" also matched "vb2_" ids. min_fresh: refuse unless the run really saved that many pieces,
+      // so a broken run can never empty a store.
+      const cut = String(body.before || ""); const store = String(body.prefix || ""); if (!cut || !store || !/^[a-z0-9_]+$/.test(store)) return J({ ok: false, error: "bad prefix or before" });
+      const pat = store.replace(/_/g, "\\_") + "%"; const minFresh = Math.max(0, Number(body.min_fresh) || 0);
+      if (minFresh) { const { count, error } = await db.from("lx_catalog").select("id", { count: "exact", head: true }).like("id", pat).gte("seen_at", cut); if (error) return J({ ok: false, error: error.message }); if ((count || 0) < minFresh) return J({ ok: false, error: `only ${count || 0} fresh pieces, need ${minFresh}` }); }
+      const { count, error } = await db.from("lx_catalog").update({ active: false }, { count: "exact" }).like("id", pat).lt("seen_at", cut).eq("active", true);
+      if (error) return J({ ok: false, error: error.message });
+      return J({ ok: true, retired: count });
+    }
     if (body.action === "tick") {
       const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); const cols: any[] = (c.collections || ["shop-luxury"]).map(ent);
       let cur: any = c.cursor || {}; if (cur.day !== day) cur = { day, ci: 0, page: 1, done: false, saved: 0 };
