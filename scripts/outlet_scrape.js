@@ -201,7 +201,7 @@ async function simonMK() {
     const opt = (v, i) => v['option' + (i + 1)];
     const price = Math.min(...av.map(v => Number(v.price)));
     // "Was" price of the cheapest in-stock colour (other colours can carry a higher list price than MK shows).
-    const cmp = Math.max(0, ...av.filter(v => Number(v.price) === price).map(v => Number(v.compare_at_price) || 0));
+    const cmps = av.filter(v => Number(v.price) === price).map(v => Number(v.compare_at_price) || 0).filter(n => n > 0); const cmp = cmps.length ? Math.min(...cmps) : 0;
     const mkUrl = (tags.map(t => String(t).trim()).find(t => /^product-url_https:\/\/www\.michaelkors\.com\//i.test(t)) || '').slice(12).split('?')[0];
     const style = (mkUrl.match(/\/([A-Z0-9]{8,14})\.html$/i) || [])[1] || '';
     const pt = String(p.product_type || '').toLowerCase(); const parts = pt.split('/');
