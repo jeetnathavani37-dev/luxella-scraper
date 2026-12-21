@@ -178,9 +178,11 @@ async function val(b) {
 // michaelkors.com/outlet blocks GitHub runners (403 since 28 Oct). MK also sells its outlet stock through its official
 // store on shop.simon.com, a Shopify site that serves /products.json normally. "Price as Marked" promos are already in
 // the variant price. Each product carries MK's own style link in a "product-url_" tag (style no. = sku).
-// Ids: smk_<shopify id>. Only in-stock colours/sizes are kept; a product with none is skipped (retire then hides it).
+// Store: MK's "Michael Kors Outlet" store (collection store-michael-kors-outlet, tag brand_Michael Kors Outlet, 35-prefix
+// outlet style numbers). Not "store-michael-kors", which is MK's mainline store at full michaelkors.com prices.
+// Ids: smko_<shopify id>. Only in-stock colours/sizes are kept; a product with none is skipped (retire then hides it).
 async function simonMK() {
-  const dom = 'https://shop.simon.com'; const col = 'store-michael-kors'; const P = [];
+  const dom = 'https://shop.simon.com'; const col = 'store-michael-kors-outlet'; const P = [];
   for (let page = 1; page <= 60; page++) {
     let j = null;
     for (let t = 0; t < 4 && !j; t++) {
@@ -193,7 +195,7 @@ async function simonMK() {
   const items = []; let mkOnly = 0;
   P.forEach((p, pos) => {
     const tags = Array.isArray(p.tags) ? p.tags : String(p.tags || '').split(',');
-    if (!tags.some(t => /^brand_michael kors$/i.test(String(t).trim()))) return; mkOnly++;
+    if (!tags.some(t => /^brand_michael kors outlet$/i.test(String(t).trim()))) return; mkOnly++;
     const V = (p.variants || []).filter(v => Number(v.price) > 0); const av = V.filter(v => v.available); if (!av.length) return;
     const opts = (p.options || []).map(o => String(o.name || '').toLowerCase()); const si = opts.findIndex(n => /size/.test(n)); const ci = opts.findIndex(n => /colou?r/.test(n));
     const opt = (v, i) => v['option' + (i + 1)];
@@ -207,7 +209,7 @@ async function simonMK() {
     const sizes = si >= 0 ? [...new Set(av.map(v => String(opt(v, si))))].map(sz => ({ s: sz, amt: Math.min(...av.filter(v => String(opt(v, si)) === sz).map(v => Number(v.price))) })) : [];
     const details = bullets(String(p.body_html || '').replace(/•/g, '<br>'));
     if (style) details.unshift('MK style no. ' + style);
-    items.push({ id: 'smk_' + p.id, sku: style || String(p.handle).slice(0, 60), brand: 'Michael Kors', title: clean(p.title), category: parts.slice(1).join(' ') + ' ' + clean(p.title), gender, usd: price, regular_usd: cmp > price ? cmp : null, images: imgs.slice(0, 8), colours, sizes, details, story: '', descr: '', url: dom + '/products/' + p.handle, store: 'shop.simon.com (Michael Kors outlet)', eta: '2–3 weeks', detail_ok: true, trend: Math.round(60 * (1 - pos / P.length) * 10) / 10 });
+    items.push({ id: 'smko_' + p.id, sku: style || String(p.handle).slice(0, 60), brand: 'Michael Kors', title: clean(p.title).replace(/^michael kors outlet\s+/i, ''), category: parts.slice(1).join(' ') + ' ' + clean(p.title), gender, usd: price, regular_usd: cmp > price ? cmp : null, images: imgs.slice(0, 8), colours, sizes, details, story: '', descr: '', url: dom + '/products/' + p.handle, store: 'shop.simon.com (Michael Kors outlet)', eta: '2–3 weeks', detail_ok: true, trend: Math.round(60 * (1 - pos / P.length) * 10) / 10 });
   });
   console.log(new Date().toISOString().slice(11, 19), 'simonmk listed', P.length, 'mk', mkOnly, 'in stock', items.length);
   return send(items);
@@ -282,7 +284,7 @@ async function shopify(only) {
   const b = needB ? await chromium.launch({ executablePath: EXE, args: ['--no-sandbox', '--headless=new', '--disable-blink-features=AutomationControlled'] }) : null;
   if (which.includes('coach')) res.coach = await tapestry(b, { store: 'coachoutlet.com', brand: 'Coach', prefix: 'co_', landing: 'https://www.coachoutlet.com/shop/women/view-all', api: 'https://www.coach.com/api/get-shop/', invBase: 'https://www.coach.com', pdpBase: 'https://www.coach.com', site: 'https://www.coachoutlet.com', paths: ['outlet/women/view-all', 'outlet/men/view-all'] }).catch(e => (console.log('coach fail', e.message), 0));
   if (which.includes('ks')) res.ks = await tapestry(b, { store: 'katespadeoutlet.com', brand: 'Kate Spade', prefix: 'ks_', gender: 'Women', landing: 'https://www.katespadeoutlet.com/shop/handbags/view-all', api: 'https://www.katespadeoutlet.com/api/get-shop/', invBase: 'https://www.katespadeoutlet.com', pdpBase: 'https://www.katespadeoutlet.com', site: 'https://www.katespadeoutlet.com', paths: ['handbags/view-all', 'wallets/view-all', 'shoes/view-all', 'jewelry/view-all', 'clothing/view-all', 'accessories/view-all'] }).catch(e => (console.log('ks fail', e.message), 0));
-  if (which.includes('simonmk') || which.includes('shopify')) { res.simonmk = await simonMK().catch(e => (console.log('simonmk fail', e.message), 0)); if (res.simonmk) await retireStale(FN, KEY, 'smk_', started, res.simonmk, 100); }
+  if (which.includes('simonmk') || which.includes('shopify')) { res.simonmk = await simonMK().catch(e => (console.log('simonmk fail', e.message), 0)); if (res.simonmk) await retireStale(FN, KEY, 'smko_', started, res.simonmk, 100); }
   if (which.includes('tb')) { res.tb = await tb(b).catch(e => (console.log('tb fail', e.message), 0)); if (res.tb) await retireStale(FN, KEY, 'tb_', started, res.tb, 500); }
   if (which.includes('val')) res.val = await val(b).catch(e => (console.log('val fail', e.message), 0));
   if (which.includes('mk')) res.mk = await mk(b, process.env.MK_CATS ? process.env.MK_CATS.split(',').map(c => [c, '']) : null).catch(e => (console.log('mk fail', e.message), 0));
