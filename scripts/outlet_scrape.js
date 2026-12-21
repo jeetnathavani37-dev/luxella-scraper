@@ -5,6 +5,7 @@
 // details (bullets), SKU, product URL, ETA and a trend score (0–100) from the store's own popularity order + reviews.
 // Usage: LX_CAT_KEY=... node scripts/outlet_scrape.js [coach,ks,mk,tb,shopify]   (SHOPS=alo,polene to limit Shopify brands)
 const { chromium } = require('playwright');
+const { retireStale } = require('./retire');
 const KEY = process.env.LX_CAT_KEY || (process.env.LX_CAT_KEY_FILE ? require('fs').readFileSync(process.env.LX_CAT_KEY_FILE, 'utf8').trim() : ''); const FN = 'https://qzripzgbstvxkfobzhyv.supabase.co/functions/v1/lx-catalog';
 const EXE = process.env.CHROME || undefined;
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
@@ -242,7 +243,7 @@ async function shopify(only) {
   const b = needB ? await chromium.launch({ executablePath: EXE, args: ['--no-sandbox', '--headless=new', '--disable-blink-features=AutomationControlled'] }) : null;
   if (which.includes('coach')) res.coach = await tapestry(b, { store: 'coachoutlet.com', brand: 'Coach', prefix: 'co_', landing: 'https://www.coachoutlet.com/shop/women/view-all', api: 'https://www.coach.com/api/get-shop/', invBase: 'https://www.coach.com', pdpBase: 'https://www.coach.com', site: 'https://www.coachoutlet.com', paths: ['outlet/women/view-all', 'outlet/men/view-all'] }).catch(e => (console.log('coach fail', e.message), 0));
   if (which.includes('ks')) res.ks = await tapestry(b, { store: 'katespadeoutlet.com', brand: 'Kate Spade', prefix: 'ks_', gender: 'Women', landing: 'https://www.katespadeoutlet.com/shop/handbags/view-all', api: 'https://www.katespadeoutlet.com/api/get-shop/', invBase: 'https://www.katespadeoutlet.com', pdpBase: 'https://www.katespadeoutlet.com', site: 'https://www.katespadeoutlet.com', paths: ['handbags/view-all', 'wallets/view-all', 'shoes/view-all', 'jewelry/view-all', 'clothing/view-all', 'accessories/view-all'] }).catch(e => (console.log('ks fail', e.message), 0));
-  if (which.includes('tb')) res.tb = await tb(b).catch(e => (console.log('tb fail', e.message), 0));
+  if (which.includes('tb')) { res.tb = await tb(b).catch(e => (console.log('tb fail', e.message), 0)); if (res.tb) await retireStale(FN, KEY, 'tb_', started, res.tb, 500); }
   if (which.includes('val')) res.val = await val(b).catch(e => (console.log('val fail', e.message), 0));
   if (which.includes('mk')) res.mk = await mk(b, process.env.MK_CATS ? process.env.MK_CATS.split(',').map(c => [c, '']) : null).catch(e => (console.log('mk fail', e.message), 0));
   console.log('DONE', JSON.stringify(res), 'started', started);

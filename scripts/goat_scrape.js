@@ -3,6 +3,7 @@
 // Prices are USD + GOAT shipping, sent to lx-catalog ingest with per-size amounts. Ids: gt_<templateId>.
 // Usage: LX_CAT_KEY=... node scripts/goat_scrape.js [maxProducts]
 const { chromium } = require('playwright');
+const { retireStale } = require('./retire');
 const KEY = process.env.LX_CAT_KEY || (process.env.LX_CAT_KEY_FILE ? require('fs').readFileSync(process.env.LX_CAT_KEY_FILE, 'utf8').trim() : ''); const FN = 'https://qzripzgbstvxkfobzhyv.supabase.co/functions/v1/lx-catalog';
 const EXE = process.env.CHROME || undefined;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
@@ -34,6 +35,7 @@ async function capture(b, url, re, waitMs) {
 }
 (async () => {
   if (!KEY) { console.log('LX_CAT_KEY missing'); process.exit(1); }
+  const started = new Date().toISOString();
   const b = await chromium.launch({ executablePath: EXE, args: ['--no-sandbox', '--headless=new', '--disable-blink-features=AutomationControlled'] });
   const all = new Map();
   for (let qi = 0; qi < Q.length; qi++) {
@@ -71,5 +73,7 @@ async function capture(b, url, re, waitMs) {
   }
   saved += await send(batch.splice(0));
   console.log('GOAT done · listed', all.size, '· saved', saved, '· blocked', blocked);
+  // GOAT prices move daily: a pair not re-priced in this run is hidden until a later run prices it again.
+  await retireStale(FN, KEY, 'gt_', started, saved, Math.min(300, Math.floor(LIMIT / 3)));
   await b.close();
 })();
