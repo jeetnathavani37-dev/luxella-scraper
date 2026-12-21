@@ -8,7 +8,7 @@ on:
       job:
         description: 'which job'
         type: choice
-        options: [all, outlets, goat, blocked]
+        options: [all, outlets, goat, blocked, simonmk]
         default: 'all'
 concurrency:
   group: catalog-sync
@@ -40,7 +40,7 @@ jobs:
         continue-on-error: true
       - name: Summary (warns on every store that saved 0)
         if: always()
-        run: node scripts/sync_summary.js sync.log --expect=shopify,tb,strath,ssense,flannels,rack,tedbaker
+        run: node scripts/sync_summary.js sync.log --expect=shopify,simonmk,tb,strath,ssense,flannels,rack,tedbaker
   blocked:
     # Manual retry for stores that block GitHub IPs. No proxies or bot-check workarounds.
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'blocked'
@@ -66,6 +66,26 @@ jobs:
       - name: Summary
         if: always()
         run: node scripts/sync_summary.js sync.log --expect=coach,ks,mk,sephora,macys,furla
+  simonmk:
+    # Manual run of the Michael Kors outlet store on ShopSimon only (it also runs inside the daily outlets job).
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'simonmk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      LX_CAT_KEY: ${{ secrets.LX_CAT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i playwright
+      - name: Michael Kors outlet (ShopSimon)
+        run: node scripts/outlet_scrape.js simonmk 2>&1 | tee -a sync.log
+      - name: Summary
+        if: always()
+        run: node scripts/sync_summary.js sync.log --expect=simonmk
   goat:
     if: github.event_name == 'workflow_dispatch' && contains('all goat', github.event.inputs.job) || github.event.schedule == '43 22 * * *'
     runs-on: ubuntu-latest
